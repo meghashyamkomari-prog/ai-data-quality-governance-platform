@@ -1,0 +1,32 @@
+﻿services:
+  db:
+    image: postgres:18
+    container_name: quality-platform-db
+    environment:
+      POSTGRES_DB: quality_platform
+      POSTGRES_USER: quality_user
+      POSTGRES_PASSWORD: DockerQuality2026
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quality_user -d quality_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: quality-platform-api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://quality_user:DockerQuality2026@db:5432/quality_platform
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
